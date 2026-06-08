@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Corrutrade — Phone Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Archivo+Expanded:wght@700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet"/>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Archivo',system-ui,sans-serif; min-height:100vh;
+    background:#E8E5DE;
+    background-image:radial-gradient(#cfcabd 1.1px, transparent 1.1px);
+    background-size:24px 24px;
+    display:flex; flex-direction:column; align-items:center; gap:28px;
+    padding:48px 20px 64px;
+  }
+  .head{text-align:center; max-width:560px}
+  .eyebrow{font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:600; letter-spacing:.16em; text-transform:uppercase; color:#8a8273}
+  h1{font-family:'Archivo Expanded','Archivo',sans-serif; font-size:34px; font-weight:800; letter-spacing:-.02em; color:#17191D; margin-top:10px}
+  .sub{font-size:15.5px; color:#5b554a; margin-top:10px; line-height:1.5}
+  .controls{display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:18px}
+  .controls button{
+    font-family:'IBM Plex Mono',monospace; font-size:12.5px; font-weight:600; letter-spacing:.04em;
+    padding:9px 14px; border-radius:8px; border:1.5px solid #d2ccbe; background:#fff; color:#3c4047; cursor:pointer;
+    transition:all .15s;
+  }
+  .controls button:hover{border-color:#17191D}
+  .controls button.on{background:#17191D; color:#fff; border-color:#17191D}
+
+  /* device */
+  .phone{
+    position:relative; width:430px; height:884px; flex:none;
+    background:#1b1d22; border-radius:62px; padding:15px;
+    box-shadow:0 2px 0 4px #34373d inset, 0 40px 90px rgba(23,25,29,.34), 0 12px 30px rgba(23,25,29,.22);
+  }
+  .phone::after{ /* side button */
+    content:""; position:absolute; right:-3px; top:200px; width:3px; height:78px; border-radius:0 3px 3px 0; background:#34373d;
+  }
+  .phone::before{ /* volume */
+    content:""; position:absolute; left:-3px; top:170px; width:3px; height:52px; border-radius:3px 0 0 3px; background:#34373d;
+  }
+  .screen{
+    position:relative; width:100%; height:100%; border-radius:48px; overflow:hidden; background:#F6F3EC;
+  }
+  .notch{
+    position:absolute; top:13px; left:50%; transform:translateX(-50%);
+    width:122px; height:34px; background:#1b1d22; border-radius:20px; z-index:5;
+  }
+  iframe{ width:100%; height:100%; border:none; display:block; }
+  .hint{font-size:13px; color:#8a8273; font-family:'IBM Plex Mono',monospace}
+</style>
+</head>
+<body>
+  <div class="head">
+    <div class="eyebrow">Corrutrade · Responsive</div>
+    <h1>Mobile preview</h1>
+    <p class="sub">The full marketplace, dashboards and flows — rendered at phone width. Tap around inside; everything is live.</p>
+    <div class="controls" id="jump"></div>
+  </div>
+
+  <div class="phone">
+    <div class="screen">
+      <div class="notch"></div>
+      <iframe id="app" src="Corrutrade.html" title="Corrutrade mobile"></iframe>
+    </div>
+  </div>
+  <p class="hint">Showing Corrutrade.html in a 400 × 854 viewport</p>
+
+<script>
+  const frame = document.getElementById('app');
+  const routes = [
+    ['Home','landing'],['Marketplace','market'],['Listing','product'],
+    ['Sell','sell'],['Buy','buy'],['New listing','create'],['Register','register'],['Quote','rfq'],['Checkout','checkout']
+  ];
+  const jump = document.getElementById('jump');
+  function go(screen, params){
+    try {
+      const w = frame.contentWindow;
+      w.localStorage.setItem('ct_route', JSON.stringify({screen, params:params||{}}));
+      frame.src = 'Corrutrade.html';
+    } catch(e){ frame.src='Corrutrade.html'; }
+    [...jump.children].forEach(b=>b.classList.toggle('on', b.dataset.s===screen));
+  }
+  routes.forEach(([label,screen])=>{
+    const b=document.createElement('button');
+    b.textContent=label; b.dataset.s=screen;
+    const params = screen==='product'?{id:'L-4821'}:screen==='rfq'?{id:'L-4751'}:{};
+    b.onclick=()=>go(screen, params);
+    if(screen==='landing') b.classList.add('on');
+    jump.appendChild(b);
+  });
+</script>
+</body>
+</html>
