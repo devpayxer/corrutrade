@@ -1,0 +1,186 @@
+// Corrutrade data model — B2B corrugated surplus marketplace
+// Mirrors src/lib/types.ts, with multi-user upgrades:
+//   - saved lots are per-user (SavedListing join table), not a global flag
+//   - sellers / orders link to real User accounts (Supabase auth ids)
+// Display-oriented fields (posted, date, eta, t) are kept as strings so seeded
+// data renders identically to the current prototype. We migrate these to real
+// timestamps in a later polish pass.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  buyer
+  seller
+}
+
+enum Condition {
+  overrun
+  returns
+  seconds
+  offcuts
+  surplus
+}
+
+enum Flute {
+  A
+  B
+  C
+  E
+  F
+  BC
+  AC
+}
+
+enum PriceType {
+  fixed
+  rfq
+}
+
+/// Application user. `id` mirrors the Supabase auth.users UUID.
+model User {
+  id          String   @id @default(uuid())
+  email       String   @unique
+  role        Role     @default(buyer)
+  companyName String?
+  createdAt   DateTime @default(now())
+
+  sellerProfile Seller?
+  saved         SavedListing[]
+  orders        Order[]
+}
+
+/// A selling company. `id` is a stable slug (e.g. "midwest").
+/// Optionally linked to the User account that owns it.
+model Seller {
+  id       String  @id
+  name     String
+  loc      String
+  rating   Float
+  deals    Int
+  verified Boolean @default(false)
+  since    Int
+  kraft    Boolean @default(false)
+
+  userId String? @unique
+  user   User?   @relation(fields: [userId], references: [id])
+
+  listings Listing[]
+  orders   Order[]
+  rfqs     RFQ[]
+}
+
+/// A surplus lot for sale.
+model Listing {
+  id        String    @id
+  title     String
+  cond      Condition
+  flute     Flute
+  wall      String
+  ect       String
+  burst     String
+  dimL      Int
+  dimW      Int
+  dimH      Int
+  gsm       Int
+  printed   Boolean   @default(false)
+  printDesc String
+  qty       Int
+  unit      String
+  pallets   Int
+  moq       Int
+  price     Float
+  priceType PriceType
+  city      String
+  state     String
+  posted    String
+  featured  Boolean   @default(false)
+  color     String
+  notes     String
+  createdAt DateTime  @default(now())
+
+  sellerId String
+  seller   Seller @relation(fields: [sellerId], references: [id])
+
+  savedBy SavedListing[]
+  orders  Order[]
+  rfqs    RFQ[]
+}
+
+/// Per-user saved/bookmarked lots.
+model SavedListing {
+  id        String   @id @default(uuid())
+  userId    String
+  listingId String
+  createdAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, listingId])
+}
+
+/// A purchase order.
+model Order {
+  id        String   @id
+  title     String
+  buyerName String
+  qty       Int
+  unit      String
+  total     Float
+  status    String
+  date      String
+  eta       String
+  freight   String
+  track     String
+  createdAt DateTime @default(now())
+
+  listingId   String
+  listing     Listing @relation(fields: [listingId], references: [id])
+  sellerId    String
+  seller      Seller  @relation(fields: [sellerId], references: [id])
+  buyerUserId String?
+  buyer       User?   @relation(fields: [buyerUserId], references: [id])
+}
+
+/// A request-for-quote negotiation thread.
+model RFQ {
+  id         String   @id
+  title      String
+  buyerName  String
+  qty        Int
+  unit       String
+  status     String
+  asked      Float
+  offered    Float
+  counter    Float?
+  freightAsk String
+  createdAt  DateTime @default(now())
+
+  listingId   String
+  listing     Listing @relation(fields: [listingId], references: [id])
+  sellerId    String
+  seller      Seller  @relation(fields: [sellerId], references: [id])
+  buyerUserId String?
+
+  messages RFQMessage[]
+}
+
+/// A single message inside an RFQ thread.
+model RFQMessage {
+  id        String   @id @default(uuid())
+  who       String
+  name      String
+  msg       String
+  t         String
+  createdAt DateTime @default(now())
+
+  rfqId String
+  rfq   RFQ @relation(fields: [rfqId], references: [id], onDelete: Cascade)
+}
