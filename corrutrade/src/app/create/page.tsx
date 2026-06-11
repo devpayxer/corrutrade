@@ -5,17 +5,6 @@ import { useRouter } from 'next/navigation';
 import { Icon, Btn, Field, CondBadge, FluteThumb } from '@/components/ui';
 import { FLUTES, CONDITIONS, money } from '@/lib/data';
 
-function useIsMobile(bp = 760) {
-  const [m, setM] = React.useState(false);
-  React.useEffect(() => {
-    const f = () => setM(window.innerWidth <= bp);
-    f();
-    window.addEventListener('resize', f);
-    return () => window.removeEventListener('resize', f);
-  }, [bp]);
-  return m;
-}
-
 const STEPS = ['Stock type', 'Dimensions & specs', 'Quantity & pricing', 'Photos & description', 'Review & publish'];
 
 interface Draft {
@@ -49,7 +38,6 @@ const INITIAL: Draft = {
 
 export default function CreatePage() {
   const router = useRouter();
-  const isMobile = useIsMobile();
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState<Draft>(INITIAL);
   const [published, setPublished] = useState(false);
@@ -90,9 +78,9 @@ export default function CreatePage() {
     <div className="screen-in" style={{ flex: 1 }}>
       {/* Header */}
       <div style={{ background: 'var(--surface)', borderBottom: '1px solid var(--line)' }}>
-        <div className="wrap" style={{ padding: isMobile ? '18px 16px' : '22px 24px' }}>
+        <div className="wrap [padding:18px_16px] d:[padding:22px_24px]">
           <div className="eyebrow" style={{ marginBottom: 4 }}>Seller workspace</div>
-          <h1 className="disp" style={{ fontSize: isMobile ? 22 : 28, fontWeight: 800, letterSpacing: '-.02em', lineHeight: 1, marginBottom: 20 }}>
+          <h1 className="disp text-[22px] d:text-[28px]" style={{ fontWeight: 800, letterSpacing: '-.02em', lineHeight: 1, marginBottom: 20 }}>
             List surplus stock
           </h1>
 
@@ -103,7 +91,7 @@ export default function CreatePage() {
                 <div className="step-dot">
                   {i < step ? <Icon name="check" size={13} stroke={3} /> : <span>{i + 1}</span>}
                 </div>
-                {!isMobile && <span className="step-label">{s}</span>}
+                <span className="step-label hide-mobile">{s}</span>
                 {i < STEPS.length - 1 && <div className="step-line" />}
               </div>
             ))}
@@ -111,7 +99,7 @@ export default function CreatePage() {
         </div>
       </div>
 
-      <div className="wrap" style={{ padding: isMobile ? '24px 16px 48px' : '36px 24px 64px', maxWidth: 720 }}>
+      <div className="wrap [padding:24px_16px_48px] d:[padding:36px_24px_64px]" style={{ maxWidth: 720 }}>
 
         {/* ===== Step 0: Stock type ===== */}
         {step === 0 && (

@@ -5,17 +5,6 @@ import { useRouter } from 'next/navigation';
 import { Icon, Btn, StatCard, StatusBadge, CondBadge, FluteThumb } from '@/components/ui';
 import { LISTINGS, ORDERS, RFQS, money } from '@/lib/data';
 
-function useIsMobile(bp = 760) {
-  const [m, setM] = React.useState(false);
-  React.useEffect(() => {
-    const f = () => setM(window.innerWidth <= bp);
-    f();
-    window.addEventListener('resize', f);
-    return () => window.removeEventListener('resize', f);
-  }, [bp]);
-  return m;
-}
-
 const SELLER_LISTINGS = LISTINGS.filter(l => ['midwest', 'atlas'].includes(l.seller));
 const SELLER_ORDERS = ORDERS.filter(o => ['midwest', 'atlas'].includes(o.seller));
 
@@ -24,7 +13,6 @@ const TABS: SellerTab[] = ['Overview', 'Listings', 'Orders', 'Offers', 'Payouts'
 
 export default function SellerPage() {
   const router = useRouter();
-  const isMobile = useIsMobile();
   const [tab, setTab] = useState<SellerTab>('Overview');
   const [listingFilter, setListingFilter] = useState('all');
 
@@ -32,11 +20,11 @@ export default function SellerPage() {
     <div className="screen-in" style={{ flex: 1 }}>
       {/* Header */}
       <div style={{ background: 'var(--surface)', borderBottom: '1px solid var(--line)' }}>
-        <div className="wrap" style={{ padding: isMobile ? '18px 16px' : '22px 24px' }}>
+        <div className="wrap [padding:18px_16px] d:[padding:22px_24px]">
           <div className="row" style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
             <div>
               <div className="eyebrow" style={{ marginBottom: 4 }}>Seller workspace</div>
-              <h1 className="disp" style={{ fontSize: isMobile ? 22 : 28, fontWeight: 800, letterSpacing: '-.02em', lineHeight: 1 }}>
+              <h1 className="disp text-[22px] d:text-[28px]" style={{ fontWeight: 800, letterSpacing: '-.02em', lineHeight: 1 }}>
                 Northgate Fulfillment
               </h1>
             </div>
@@ -44,7 +32,7 @@ export default function SellerPage() {
           </div>
 
           {/* Tabs */}
-          <div className="scroll-tabs" style={{ marginTop: 18, gap: 0, borderBottom: 'none' }}>
+          <div className="scroll-tabs row" style={{ marginTop: 18, gap: 0, borderBottom: 'none' }}>
             {TABS.map(t => (
               <button
                 key={t}
@@ -61,12 +49,12 @@ export default function SellerPage() {
         </div>
       </div>
 
-      <div className="wrap" style={{ padding: isMobile ? '16px 16px 48px' : '28px 24px 64px' }}>
+      <div className="wrap [padding:16px_16px_48px] d:[padding:28px_24px_64px]">
 
         {/* ===== Overview ===== */}
         {tab === 'Overview' && (
           <div>
-            <div style={{ display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2,1fr)' : 'repeat(4,1fr)', gap: 12, marginBottom: 28 }}>
+            <div className="grid grid-cols-2 d:grid-cols-4" style={{ gap: 12, marginBottom: 28 }}>
               <StatCard k="Active listings" v="4" d="+1 this week" delta="up" />
               <StatCard k="30-day revenue" v="$12,480" d="+18% vs last month" delta="up" />
               <StatCard k="Pending orders" v="3" d="2 in transit" />
@@ -249,7 +237,7 @@ export default function SellerPage() {
         {/* ===== Payouts ===== */}
         {tab === 'Payouts' && (
           <div>
-            <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr 1fr', gap: 12, marginBottom: 24 }}>
+            <div className="grid grid-cols-1 d:grid-cols-3" style={{ gap: 12, marginBottom: 24 }}>
               <StatCard k="Available balance" v="$4,920" />
               <StatCard k="Pending (escrow)" v="$2,670" d="2 orders in transit" />
               <StatCard k="Paid out (30d)" v="$7,810" d="+22% vs last month" delta="up" />

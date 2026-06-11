@@ -6,20 +6,8 @@ import { Icon, Btn, CondBadge, FluteThumb, StatusBadge } from '@/components/ui';
 import { RFQS, LISTINGS, listingById, money } from '@/lib/data';
 import { useApp } from '@/contexts/AppContext';
 
-function useIsMobile(bp = 760) {
-  const [m, setM] = React.useState(false);
-  React.useEffect(() => {
-    const f = () => setM(window.innerWidth <= bp);
-    f();
-    window.addEventListener('resize', f);
-    return () => window.removeEventListener('resize', f);
-  }, [bp]);
-  return m;
-}
-
 export default function RFQPage() {
   const router = useRouter();
-  const isMobile = useIsMobile();
   const { showToast } = useApp();
   const [activeRFQ, setActiveRFQ] = useState(RFQS[0]);
   const [message, setMessage] = useState('');
@@ -52,11 +40,11 @@ export default function RFQPage() {
     <div className="screen-in" style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
       {/* Header */}
       <div style={{ background: 'var(--surface)', borderBottom: '1px solid var(--line)' }}>
-        <div className="wrap" style={{ padding: isMobile ? '16px 16px' : '20px 24px' }}>
+        <div className="wrap [padding:16px] d:[padding:20px_24px]">
           <div className="row" style={{ justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
             <div>
               <div className="eyebrow" style={{ marginBottom: 3 }}>Negotiations</div>
-              <h1 className="disp" style={{ fontSize: isMobile ? 18 : 24, fontWeight: 800, letterSpacing: '-.02em' }}>
+              <h1 className="disp text-[18px] d:text-[24px]" style={{ fontWeight: 800, letterSpacing: '-.02em' }}>
                 RFQ threads
               </h1>
             </div>
@@ -67,8 +55,7 @@ export default function RFQPage() {
 
       <div style={{ flex: 1, display: 'flex', minHeight: 0, overflow: 'hidden' }}>
         {/* Thread list sidebar */}
-        {!isMobile && (
-          <div style={{ width: 320, flex: 'none', borderRight: '1px solid var(--line)', overflowY: 'auto', background: 'var(--surface)' }}>
+          <div className="hide-mobile" style={{ width: 320, flex: 'none', borderRight: '1px solid var(--line)', overflowY: 'auto', background: 'var(--surface)' }}>
             {RFQS.map(r => (
               <button
                 key={r.id}
@@ -95,7 +82,6 @@ export default function RFQPage() {
               </button>
             ))}
           </div>
-        )}
 
         {/* Chat area */}
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, background: 'var(--paper)' }}>

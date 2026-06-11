@@ -7,17 +7,6 @@ import ListingCard from '@/components/ListingCard';
 import { LISTINGS, ORDERS, RFQS, money } from '@/lib/data';
 import { useApp } from '@/contexts/AppContext';
 
-function useIsMobile(bp = 760) {
-  const [m, setM] = React.useState(false);
-  React.useEffect(() => {
-    const f = () => setM(window.innerWidth <= bp);
-    f();
-    window.addEventListener('resize', f);
-    return () => window.removeEventListener('resize', f);
-  }, [bp]);
-  return m;
-}
-
 type BuyerTab = 'Overview' | 'Orders' | 'Saved' | 'RFQs' | 'Alerts';
 const TABS: BuyerTab[] = ['Overview', 'Orders', 'Saved', 'RFQs', 'Alerts'];
 
@@ -30,7 +19,6 @@ const ALERTS = [
 
 export default function BuyerPage() {
   const router = useRouter();
-  const isMobile = useIsMobile();
   const { saved } = useApp();
   const [tab, setTab] = useState<BuyerTab>('Overview');
 
@@ -40,18 +28,18 @@ export default function BuyerPage() {
     <div className="screen-in" style={{ flex: 1 }}>
       {/* Header */}
       <div style={{ background: 'var(--surface)', borderBottom: '1px solid var(--line)' }}>
-        <div className="wrap" style={{ padding: isMobile ? '18px 16px' : '22px 24px' }}>
+        <div className="wrap [padding:18px_16px] d:[padding:22px_24px]">
           <div className="row" style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
             <div>
               <div className="eyebrow" style={{ marginBottom: 4 }}>Buyer dashboard</div>
-              <h1 className="disp" style={{ fontSize: isMobile ? 22 : 28, fontWeight: 800, letterSpacing: '-.02em', lineHeight: 1 }}>
+              <h1 className="disp text-[22px] d:text-[28px]" style={{ fontWeight: 800, letterSpacing: '-.02em', lineHeight: 1 }}>
                 Northgate Fulfillment
               </h1>
             </div>
             <Btn variant="accent" icon="search" onClick={() => router.push('/marketplace')}>Browse stock</Btn>
           </div>
 
-          <div className="scroll-tabs" style={{ marginTop: 18, gap: 0, borderBottom: 'none' }}>
+          <div className="scroll-tabs row" style={{ marginTop: 18, gap: 0, borderBottom: 'none' }}>
             {TABS.map(t => (
               <button
                 key={t}
@@ -75,12 +63,12 @@ export default function BuyerPage() {
         </div>
       </div>
 
-      <div className="wrap" style={{ padding: isMobile ? '16px 16px 48px' : '28px 24px 64px' }}>
+      <div className="wrap [padding:16px_16px_48px] d:[padding:28px_24px_64px]">
 
         {/* ===== Overview ===== */}
         {tab === 'Overview' && (
           <div>
-            <div style={{ display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2,1fr)' : 'repeat(4,1fr)', gap: 12, marginBottom: 28 }}>
+            <div className="grid grid-cols-2 d:grid-cols-4" style={{ gap: 12, marginBottom: 28 }}>
               <StatCard k="Open orders" v="2" d="1 in transit" />
               <StatCard k="Spend (30d)" v="$2,120" d="+34% vs last month" delta="up" />
               <StatCard k="Saved lots" v={String(Math.max(saved.size, 3))} d="3 new this week" delta="up" />
@@ -120,7 +108,7 @@ export default function BuyerPage() {
                   <h3 style={{ fontSize: 15, fontWeight: 700 }}>Saved lots</h3>
                   <button onClick={() => setTab('Saved')} style={{ fontSize: 13, color: 'var(--accent-ink)', fontWeight: 600, cursor: 'pointer' }}>View all</button>
                 </div>
-                <div style={{ padding: '16px 20px', display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2,1fr)' : 'repeat(3,1fr)', gap: 12 }}>
+                <div className="grid grid-cols-2 d:grid-cols-3" style={{ padding: '16px 20px', gap: 12 }}>
                   {savedListings.slice(0, 3).map(l => <ListingCard key={l.id} listing={l} />)}
                 </div>
               </div>
@@ -171,7 +159,7 @@ export default function BuyerPage() {
                 <Btn variant="accent" onClick={() => router.push('/marketplace')}>Browse stock</Btn>
               </div>
             ) : (
-              <div style={{ display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2,1fr)' : 'repeat(3,1fr)', gap: isMobile ? 10 : 16 }}>
+              <div className="grid grid-cols-2 gap-2.5 d:grid-cols-3 d:gap-4">
                 {savedListings.map(l => <ListingCard key={l.id} listing={l} />)}
               </div>
             )}

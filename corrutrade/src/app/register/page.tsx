@@ -4,17 +4,6 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Icon, Btn, Field, Logo } from '@/components/ui';
 
-function useIsMobile(bp = 900) {
-  const [m, setM] = React.useState(false);
-  React.useEffect(() => {
-    const f = () => setM(window.innerWidth <= bp);
-    f();
-    window.addEventListener('resize', f);
-    return () => window.removeEventListener('resize', f);
-  }, [bp]);
-  return m;
-}
-
 const STEPS = ['Business info', 'Role & volume', 'Verification', 'Review'];
 
 interface RegForm {
@@ -46,7 +35,6 @@ const INIT: RegForm = {
 
 export default function RegisterPage() {
   const router = useRouter();
-  const isMobile = useIsMobile();
   const [step, setStep] = useState(0);
   const [form, setForm] = useState<RegForm>(INIT);
   const [done, setDone] = useState(false);
@@ -84,13 +72,11 @@ export default function RegisterPage() {
   }
 
   const formPanel = (
-    <div style={{ padding: isMobile ? '28px 20px 48px' : '48px 56px', flex: 1, overflowY: 'auto' }}>
+    <div className="[padding:28px_20px_48px] min-[901px]:[padding:48px_56px]" style={{ flex: 1, overflowY: 'auto' }}>
       {/* Mobile logo */}
-      {isMobile && (
-        <div style={{ marginBottom: 28 }}>
-          <Logo onLight size={20} />
-        </div>
-      )}
+      <div className="only-m900" style={{ marginBottom: 28 }}>
+        <Logo onLight size={20} />
+      </div>
 
       {/* Steps */}
       <div className="row gap0" style={{ marginBottom: 32, gap: 0 }}>
@@ -106,10 +92,10 @@ export default function RegisterPage() {
               }}>
                 {i < step ? <Icon name="check" size={13} stroke={3} /> : i + 1}
               </div>
-              {!isMobile && <span style={{ fontSize: 11, color: i === step ? 'var(--ink)' : 'var(--steel)', fontWeight: i === step ? 600 : 400, whiteSpace: 'nowrap' }}>{s}</span>}
+              <span className="hide-m900" style={{ fontSize: 11, color: i === step ? 'var(--ink)' : 'var(--steel)', fontWeight: i === step ? 600 : 400, whiteSpace: 'nowrap' }}>{s}</span>
             </div>
             {i < STEPS.length - 1 && (
-              <div style={{ flex: 1, height: 1.5, background: i < step ? 'var(--ok)' : 'var(--line-2)', margin: isMobile ? '14px 4px 0' : '13px 8px 18px', transition: 'background .2s' }} />
+              <div className="[margin:14px_4px_0] min-[901px]:[margin:13px_8px_18px]" style={{ flex: 1, height: 1.5, background: i < step ? 'var(--ok)' : 'var(--line-2)', transition: 'background .2s' }} />
             )}
           </React.Fragment>
         ))}
@@ -304,18 +290,10 @@ export default function RegisterPage() {
     </div>
   );
 
-  if (isMobile) {
-    return (
-      <div className="screen-in" style={{ flex: 1, background: 'var(--surface)' }}>
-        {formPanel}
-      </div>
-    );
-  }
-
   return (
-    <div className="screen-in" style={{ flex: 1, display: 'grid', gridTemplateColumns: '360px 1fr', minHeight: 0 }}>
+    <div className="screen-in grid grid-cols-1 min-[901px]:grid-cols-[360px_1fr] max-[900px]:bg-[var(--surface)]" style={{ flex: 1, minHeight: 0 }}>
       {/* Left panel — dark */}
-      <div style={{ background: 'var(--nav-bg)', display: 'flex', flexDirection: 'column', padding: '48px 40px', position: 'sticky', top: 0, height: '100vh', overflowY: 'auto' }}>
+      <div className="hide-m900" style={{ background: 'var(--nav-bg)', display: 'flex', flexDirection: 'column', padding: '48px 40px', position: 'sticky', top: 0, height: '100vh', overflowY: 'auto' }}>
         <div style={{ marginBottom: 40 }}>
           <Logo size={22} />
         </div>

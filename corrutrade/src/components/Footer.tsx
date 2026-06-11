@@ -1,19 +1,5 @@
-'use client';
-
-import React from 'react';
 import Link from 'next/link';
 import { Logo, Icon } from './ui';
-
-function useIsMobile(bp = 760) {
-  const [m, setM] = React.useState(false);
-  React.useEffect(() => {
-    const f = () => setM(window.innerWidth <= bp);
-    f();
-    window.addEventListener('resize', f);
-    return () => window.removeEventListener('resize', f);
-  }, [bp]);
-  return m;
-}
 
 const cols: [string, [string, string][]][] = [
   ['Marketplace', [['Browse all stock', '/marketplace'], ['RSC boxes', '/marketplace'], ['Sheet stock', '/marketplace'], ['Sourcing alerts', '/buyer']]],
@@ -22,12 +8,11 @@ const cols: [string, [string, string][]][] = [
 ];
 
 export default function Footer() {
-  const isMobile = useIsMobile();
   return (
     <footer className="footer">
       <div className="wrap" style={{ padding: '48px 24px 28px' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr 1fr' : '1.4fr 1fr 1fr 1fr', gap: isMobile ? 28 : 32 }}>
-          <div style={isMobile ? { gridColumn: '1 / -1' } : undefined}>
+        <div className="grid grid-cols-2 gap-7 d:grid-cols-[1.4fr_1fr_1fr_1fr] d:gap-8">
+          <div className="col-span-full d:col-span-1">
             <Logo />
             <p style={{ fontSize: 13.5, color: 'rgba(255,255,255,.55)', marginTop: 16, maxWidth: 280, lineHeight: 1.55 }}>The B2B exchange for corrugated overruns, returns, seconds and off-cuts. Keep good fiber in circulation.</p>
             <div className="row gap8" style={{ marginTop: 18 }}>
@@ -45,7 +30,7 @@ export default function Footer() {
           ))}
         </div>
         <div className="divider" style={{ margin: '32px 0 20px', background: 'rgba(255,255,255,.1)' }} />
-        <div className="row" style={{ justifyContent: 'space-between', fontSize: 12.5, color: 'rgba(255,255,255,.45)', flexDirection: isMobile ? 'column' : 'row', gap: isMobile ? 14 : 0, alignItems: isMobile ? 'flex-start' : 'center' }}>
+        <div className="row flex-col items-start gap-3.5 d:flex-row d:items-center d:gap-0 d:justify-between" style={{ fontSize: 12.5, color: 'rgba(255,255,255,.45)' }}>
           <span>© 2026 Corrutrade, Inc. · A corrugated trade exchange</span>
           <div className="row gap20"><span>Terms</span><span>Privacy</span><span>Carrier network</span></div>
         </div>

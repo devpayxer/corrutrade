@@ -6,24 +6,12 @@ import { usePathname, useRouter } from 'next/navigation';
 import { Logo, Icon, Btn } from './ui';
 import { useApp } from '@/contexts/AppContext';
 
-function useIsMobile(bp = 760) {
-  const [m, setM] = useState(false);
-  React.useEffect(() => {
-    const f = () => setM(window.innerWidth <= bp);
-    f();
-    window.addEventListener('resize', f);
-    return () => window.removeEventListener('resize', f);
-  }, [bp]);
-  return m;
-}
-
 export default function Nav() {
   const [menu, setMenu] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const { saved, role, setRole } = useApp();
   const pathname = usePathname();
   const router = useRouter();
-  const isMobile = useIsMobile();
 
   const links: [string, string][] = [
     ['/marketplace', 'Marketplace'],
@@ -46,10 +34,10 @@ export default function Nav() {
     setMenu(false);
   };
 
-  if (isMobile) {
-    return (
-      <>
-        <nav className="nav">
+  return (
+    <>
+      {/* ===== Mobile nav (hidden ≥761px) ===== */}
+        <nav className="nav only-mobile">
           <div className="wrap" style={{ gap: 12 }}>
             <Link href="/"><Logo size={19} /></Link>
             <div className="spacer" />
@@ -102,12 +90,9 @@ export default function Nav() {
             </div>
           </>
         )}
-      </>
-    );
-  }
 
-  return (
-    <nav className="nav">
+      {/* ===== Desktop nav (hidden ≤760px) ===== */}
+      <nav className="nav hide-mobile">
       <div className="wrap">
         <Link href="/"><Logo /></Link>
         <div className="row gap20" style={{ marginLeft: 8 }}>
@@ -167,6 +152,7 @@ export default function Nav() {
           </div>
         </div>
       </div>
-    </nav>
+      </nav>
+    </>
   );
 }

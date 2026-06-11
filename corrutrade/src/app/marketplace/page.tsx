@@ -8,18 +8,6 @@ import { LISTINGS, SELLERS, FLUTES, CONDITIONS, money } from '@/lib/data';
 import { useApp } from '@/contexts/AppContext';
 import type { Listing, Condition, Flute } from '@/lib/types';
 
-/* ===== helpers ===== */
-function useIsMobile(bp = 760) {
-  const [m, setM] = useState(false);
-  React.useEffect(() => {
-    const f = () => setM(window.innerWidth <= bp);
-    f();
-    window.addEventListener('resize', f);
-    return () => window.removeEventListener('resize', f);
-  }, [bp]);
-  return m;
-}
-
 /* ===== sub-components ===== */
 
 interface FilterGroupProps {
@@ -159,7 +147,6 @@ const SORT_OPTIONS = [
 /* ===== Main page ===== */
 export default function MarketplacePage() {
   const router = useRouter();
-  const isMobile = useIsMobile();
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
   const [sort, setSort] = useState('fresh');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
@@ -329,15 +316,15 @@ export default function MarketplacePage() {
     <div className="screen-in" style={{ flex: 1 }}>
       {/* Sub-header */}
       <div style={{ background: 'var(--surface)', borderBottom: '1px solid var(--line)' }}>
-        <div className="wrap" style={{ padding: isMobile ? '18px 16px' : '22px 24px' }}>
-          <div className="row gap16" style={{ flexWrap: 'wrap', gap: isMobile ? 12 : 20 }}>
+        <div className="wrap [padding:18px_16px] d:[padding:22px_24px]">
+          <div className="row gap-3 d:gap-5" style={{ flexWrap: 'wrap' }}>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div className="eyebrow" style={{ marginBottom: 4 }}>Marketplace</div>
-              <h1 className="disp" style={{ fontSize: isMobile ? 24 : 30, fontWeight: 800, letterSpacing: '-.02em', lineHeight: 1 }}>
+              <h1 className="disp text-[24px] d:text-[30px]" style={{ fontWeight: 800, letterSpacing: '-.02em', lineHeight: 1 }}>
                 Corrugated stock
               </h1>
             </div>
-            <div className="row gap8" style={{ flex: isMobile ? '100%' : '1', maxWidth: isMobile ? '100%' : 420, background: 'var(--surface-2)', border: '1.5px solid var(--line-2)', borderRadius: 'var(--r-sm)', padding: '0 12px', height: 42, color: 'var(--steel)' }}>
+            <div className="row gap8 [flex:1_1_100%] d:[flex:1] d:max-w-[420px]" style={{ background: 'var(--surface-2)', border: '1.5px solid var(--line-2)', borderRadius: 'var(--r-sm)', padding: '0 12px', height: 42, color: 'var(--steel)' }}>
               <Icon name="search" size={17} />
               <input
                 placeholder="Search flute, ECT, dimensions…"
@@ -356,11 +343,10 @@ export default function MarketplacePage() {
       </div>
 
       {/* Body */}
-      <div className="wrap" style={{ padding: isMobile ? '16px 16px 80px' : '28px 24px 48px', display: 'flex', gap: 28, alignItems: 'flex-start' }}>
+      <div className="wrap [padding:16px_16px_80px] d:[padding:28px_24px_48px]" style={{ display: 'flex', gap: 28, alignItems: 'flex-start' }}>
 
         {/* Sidebar — desktop only */}
-        {!isMobile && (
-          <aside style={{ width: 248, flex: 'none', position: 'sticky', top: 'calc(var(--nav-h) + 16px)', maxHeight: 'calc(100vh - var(--nav-h) - 32px)', overflowY: 'auto' }}>
+          <aside className="hide-mobile" style={{ width: 248, flex: 'none', position: 'sticky', top: 'calc(var(--nav-h) + 16px)', maxHeight: 'calc(100vh - var(--nav-h) - 32px)', overflowY: 'auto' }}>
             <div className="card card-pad" style={{ padding: '6px 18px 18px' }}>
               <div style={{ padding: '14px 0 10px', fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: 12, letterSpacing: '.1em', textTransform: 'uppercase', color: 'var(--ink)' }}>
                 Filters
@@ -368,18 +354,15 @@ export default function MarketplacePage() {
               {filterPanel}
             </div>
           </aside>
-        )}
 
         {/* Main */}
         <div style={{ flex: 1, minWidth: 0 }}>
           {/* Toolbar */}
           <div className="row gap10" style={{ marginBottom: 16, flexWrap: 'wrap' }}>
-            {isMobile && (
-              <Btn variant="ghost" size="sm" icon="sliders" onClick={() => setDrawerOpen(true)}>
-                Filters{chips.length > 0 ? ` (${chips.length})` : ''}
-              </Btn>
-            )}
-            <span className="mono" style={{ fontSize: 12.5, color: 'var(--steel)', flex: isMobile ? 1 : undefined }}>
+            <Btn variant="ghost" size="sm" icon="sliders" className="only-mobile" onClick={() => setDrawerOpen(true)}>
+              Filters{chips.length > 0 ? ` (${chips.length})` : ''}
+            </Btn>
+            <span className="mono flex-1 d:flex-none" style={{ fontSize: 12.5, color: 'var(--steel)' }}>
               {filtered.length} {filtered.length === 1 ? 'lot' : 'lots'}
             </span>
             <div className="spacer" />
@@ -392,16 +375,14 @@ export default function MarketplacePage() {
               >
                 {SORT_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
               </select>
-              {!isMobile && (
-                <div className="seg" style={{ gap: 2, padding: 2 }}>
-                  <button className={viewMode === 'grid' ? 'on' : ''} style={{ padding: '6px 10px' }} onClick={() => setViewMode('grid')}>
-                    <Icon name="grid" size={16} />
-                  </button>
-                  <button className={viewMode === 'list' ? 'on' : ''} style={{ padding: '6px 10px' }} onClick={() => setViewMode('list')}>
-                    <Icon name="list" size={16} />
-                  </button>
-                </div>
-              )}
+              <div className="seg hide-mobile" style={{ gap: 2, padding: 2 }}>
+                <button className={viewMode === 'grid' ? 'on' : ''} style={{ padding: '6px 10px' }} onClick={() => setViewMode('grid')}>
+                  <Icon name="grid" size={16} />
+                </button>
+                <button className={viewMode === 'list' ? 'on' : ''} style={{ padding: '6px 10px' }} onClick={() => setViewMode('list')}>
+                  <Icon name="list" size={16} />
+                </button>
+              </div>
             </div>
           </div>
 
@@ -427,12 +408,17 @@ export default function MarketplacePage() {
               </p>
               <Btn variant="ghost" onClick={clearAll}>Clear filters</Btn>
             </div>
-          ) : viewMode === 'list' && !isMobile ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {filtered.map(l => <ListRow key={l.id} listing={l} onNavigate={id => router.push(`/product/${id}`)} />)}
-            </div>
+          ) : viewMode === 'list' ? (
+            <>
+              <div className="hide-mobile" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                {filtered.map(l => <ListRow key={l.id} listing={l} onNavigate={id => router.push(`/product/${id}`)} />)}
+              </div>
+              <div className="only-mobile grid grid-cols-2 gap-2.5">
+                {filtered.map(l => <ListingCard key={l.id} listing={l} />)}
+              </div>
+            </>
           ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2,1fr)' : 'repeat(3,1fr)', gap: isMobile ? 10 : 16 }}>
+            <div className="grid grid-cols-2 gap-2.5 d:grid-cols-3 d:gap-4">
               {filtered.map(l => <ListingCard key={l.id} listing={l} />)}
             </div>
           )}
@@ -440,10 +426,10 @@ export default function MarketplacePage() {
       </div>
 
       {/* Mobile filter drawer */}
-      {isMobile && drawerOpen && (
+      {drawerOpen && (
         <>
-          <div className="drawer-scrim" onClick={() => setDrawerOpen(false)} />
-          <div className="drawer left">
+          <div className="drawer-scrim only-mobile" onClick={() => setDrawerOpen(false)} />
+          <div className="drawer left only-mobile">
             <div className="row" style={{ justifyContent: 'space-between', padding: '16px 18px', borderBottom: '1px solid var(--line)' }}>
               <span style={{ fontWeight: 700, fontSize: 16 }}>Filters</span>
               <button onClick={() => setDrawerOpen(false)} style={{ display: 'flex', color: 'var(--steel)' }}>

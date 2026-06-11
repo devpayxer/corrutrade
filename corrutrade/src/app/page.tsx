@@ -7,17 +7,6 @@ import { Icon, Btn, CondBadge, FluteThumb } from '@/components/ui';
 import ListingCard from '@/components/ListingCard';
 import { LISTINGS, CATEGORIES, money } from '@/lib/data';
 
-function useIsMobile(bp = 760) {
-  const [m, setM] = useState(false);
-  React.useEffect(() => {
-    const f = () => setM(window.innerWidth <= bp);
-    f();
-    window.addEventListener('resize', f);
-    return () => window.removeEventListener('resize', f);
-  }, [bp]);
-  return m;
-}
-
 function HeroStack() {
   const router = useRouter();
   const cards = LISTINGS.slice(0, 3);
@@ -73,7 +62,6 @@ function FlowCard({ side, steps }: { side: 'sell' | 'buy'; steps: [string, strin
 
 export default function LandingPage() {
   const router = useRouter();
-  const isMobile = useIsMobile();
   const featured = LISTINGS.filter(l => l.featured).slice(0, 4);
 
   return (
@@ -82,27 +70,30 @@ export default function LandingPage() {
       <section style={{ background: 'var(--ink)', color: '#fff', position: 'relative', overflow: 'hidden' }}>
         <div style={{ position: 'absolute', inset: 0, opacity: .06, backgroundImage: 'repeating-linear-gradient(90deg, #fff 0 1px, transparent 1px 12px)' }} />
         <div style={{ position: 'absolute', right: -80, top: -40, width: 520, height: 520, borderRadius: '50%', background: 'radial-gradient(circle, color-mix(in srgb, var(--accent) 22%, transparent), transparent 62%)' }} />
-        <div className="wrap" style={{ position: 'relative', padding: isMobile ? '40px 16px 0' : '72px 24px 0' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1.15fr .85fr', gap: 48, alignItems: 'center' }}>
+        <div className="wrap [padding:40px_16px_0] d:[padding:72px_24px_0]" style={{ position: 'relative' }}>
+          <div className="grid grid-cols-1 d:grid-cols-[1.15fr_.85fr]" style={{ gap: 48, alignItems: 'center' }}>
             <div>
               <div className="row gap10" style={{ marginBottom: 22, flexWrap: 'wrap' }}>
                 <span className="badge badge-accent"><Icon name="recycle" size={13} /> Surplus, returns &amp; overruns</span>
                 <span className="eyebrow hide-mobile" style={{ color: 'rgba(255,255,255,.6)' }}>The corrugated trade exchange</span>
               </div>
-              <h1 className="disp" style={{ fontSize: isMobile ? 38 : 58, fontWeight: 800, lineHeight: .98, letterSpacing: '-.03em' }}>
+              <h1 className="disp text-[38px] d:text-[58px]" style={{ fontWeight: 800, lineHeight: .98, letterSpacing: '-.03em' }}>
                 Move surplus board.<br /><span style={{ color: 'var(--accent)' }}>Source it for less.</span>
               </h1>
-              <p style={{ fontSize: isMobile ? 16 : 18, lineHeight: 1.5, color: 'rgba(255,255,255,.72)', maxWidth: 520, marginTop: 20 }}>
+              <p className="text-[16px] d:text-[18px]" style={{ lineHeight: 1.5, color: 'rgba(255,255,255,.72)', maxWidth: 520, marginTop: 20 }}>
                 The B2B marketplace where box plants and converters sell overruns, customer returns, seconds and off-cuts — and buyers find quality corrugated at a fraction of mill price.
               </p>
               <div className="row gap8" style={{ marginTop: 30, background: '#fff', borderRadius: 'var(--r-md)', padding: 6, maxWidth: 560, boxShadow: 'var(--sh-lg)' }}>
                 <div className="row gap8 grow" style={{ padding: '0 12px', color: 'var(--steel)' }}>
                   <Icon name="search" size={19} />
-                  <input placeholder={isMobile ? 'Search stock…' : 'Search C-flute, 32 ECT, RSC boxes, sheet stock…'}
+                  <input className="only-mobile" placeholder="Search stock…"
+                    onKeyDown={e => e.key === 'Enter' && router.push('/marketplace')}
+                    style={{ border: 'none', outline: 'none', fontSize: 15, width: '100%', fontFamily: 'var(--font-ui)', color: 'var(--ink)', background: 'none', minWidth: 0 }} />
+                  <input className="hide-mobile" placeholder="Search C-flute, 32 ECT, RSC boxes, sheet stock…"
                     onKeyDown={e => e.key === 'Enter' && router.push('/marketplace')}
                     style={{ border: 'none', outline: 'none', fontSize: 15, width: '100%', fontFamily: 'var(--font-ui)', color: 'var(--ink)', background: 'none', minWidth: 0 }} />
                 </div>
-                <Btn variant="accent" onClick={() => router.push('/marketplace')}>{isMobile ? 'Go' : 'Browse stock'}</Btn>
+                <Btn variant="accent" onClick={() => router.push('/marketplace')}><span className="only-mobile">Go</span><span className="hide-mobile">Browse stock</span></Btn>
               </div>
               <div className="row gap20" style={{ marginTop: 22, flexWrap: 'wrap' }}>
                 {['C-Flute RSC', '32 ECT', 'Sheet stock', 'Double wall', 'Recycled PCW'].map(t => (
@@ -110,16 +101,14 @@ export default function LandingPage() {
                 ))}
               </div>
             </div>
-            {!isMobile && (
-              <div style={{ position: 'relative', height: 380 }}>
-                <HeroStack />
-              </div>
-            )}
+            <div className="hide-mobile" style={{ position: 'relative', height: 380 }}>
+              <HeroStack />
+            </div>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr 1fr' : 'repeat(4,1fr)', gap: 1, marginTop: isMobile ? 40 : 56, background: 'rgba(255,255,255,.1)', borderRadius: 'var(--r-md) var(--r-md) 0 0', overflow: 'hidden' }}>
+          <div className="grid grid-cols-2 d:grid-cols-4 mt-10 d:mt-14" style={{ gap: 1, background: 'rgba(255,255,255,.1)', borderRadius: 'var(--r-md) var(--r-md) 0 0', overflow: 'hidden' }}>
             {[['2,400+', 'active lots'], ['38%', 'avg. below mill'], ['1,100+', 'verified businesses'], ['72hr', 'median sell time']].map(([v, k]) => (
-              <div key={k} style={{ background: 'var(--ink)', padding: isMobile ? '18px 18px' : '22px 24px' }}>
-                <div className="disp" style={{ fontSize: isMobile ? 24 : 30, fontWeight: 800, letterSpacing: '-.02em', color: 'var(--accent)' }}>{v}</div>
+              <div key={k} className="[padding:18px] d:[padding:22px_24px]" style={{ background: 'var(--ink)' }}>
+                <div className="disp text-[24px] d:text-[30px]" style={{ fontWeight: 800, letterSpacing: '-.02em', color: 'var(--accent)' }}>{v}</div>
                 <div className="eyebrow" style={{ color: 'rgba(255,255,255,.55)', marginTop: 4 }}>{k}</div>
               </div>
             ))}
@@ -128,15 +117,15 @@ export default function LandingPage() {
       </section>
 
       {/* CATEGORIES */}
-      <section className="wrap" style={{ padding: isMobile ? '40px 16px 8px' : '56px 24px 8px' }}>
+      <section className="wrap [padding:40px_16px_8px] d:[padding:56px_24px_8px]">
         <div className="row" style={{ justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 22 }}>
           <div>
             <div className="eyebrow" style={{ marginBottom: 6 }}>Browse by type</div>
-            <h2 className="disp" style={{ fontSize: isMobile ? 24 : 30, fontWeight: 800, letterSpacing: '-.02em' }}>What&apos;s on the floor</h2>
+            <h2 className="disp text-[24px] d:text-[30px]" style={{ fontWeight: 800, letterSpacing: '-.02em' }}>What&apos;s on the floor</h2>
           </div>
           <span className="link" onClick={() => router.push('/marketplace')}>All</span>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(3,1fr)', gap: 14 }}>
+        <div className="grid grid-cols-1 d:grid-cols-3" style={{ gap: 14 }}>
           {CATEGORIES.map(c => (
             <div key={c.key} className="card" style={{ padding: '18px 20px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 16, transition: 'all .18s' }}
               onClick={() => router.push('/marketplace')}
@@ -156,25 +145,25 @@ export default function LandingPage() {
       </section>
 
       {/* FEATURED */}
-      <section className="wrap" style={{ padding: isMobile ? '32px 16px' : '40px 24px' }}>
+      <section className="wrap [padding:32px_16px] d:[padding:40px_24px]">
         <div className="row" style={{ justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 22 }}>
           <div>
             <div className="eyebrow" style={{ marginBottom: 6 }}>Fresh lots</div>
-            <h2 className="disp" style={{ fontSize: isMobile ? 24 : 30, fontWeight: 800, letterSpacing: '-.02em' }}>Just listed</h2>
+            <h2 className="disp text-[24px] d:text-[30px]" style={{ fontWeight: 800, letterSpacing: '-.02em' }}>Just listed</h2>
           </div>
-          <Btn variant="ghost" iconR="arrowR" onClick={() => router.push('/marketplace')}>{isMobile ? 'All' : 'See all stock'}</Btn>
+          <Btn variant="ghost" iconR="arrowR" onClick={() => router.push('/marketplace')}><span className="only-mobile">All</span><span className="hide-mobile">See all stock</span></Btn>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr 1fr' : 'repeat(4,1fr)', gap: isMobile ? 12 : 16 }}>
+        <div className="grid grid-cols-2 gap-3 d:grid-cols-4 d:gap-4">
           {featured.map(l => <ListingCard key={l.id} listing={l} />)}
         </div>
       </section>
 
       {/* HOW IT WORKS */}
       <section style={{ background: 'var(--surface)', borderTop: '1px solid var(--line)', borderBottom: '1px solid var(--line)' }}>
-        <div className="wrap" style={{ padding: isMobile ? '40px 16px' : '56px 24px' }}>
+        <div className="wrap [padding:40px_16px] d:[padding:56px_24px]">
           <div className="row" style={{ justifyContent: 'center', marginBottom: 8 }}><div className="eyebrow">How Corrutrade works</div></div>
-          <h2 className="disp" style={{ fontSize: isMobile ? 24 : 30, fontWeight: 800, letterSpacing: '-.02em', textAlign: 'center', marginBottom: isMobile ? 28 : 40 }}>Two sides, one exchange</h2>
-          <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: isMobile ? 16 : 24 }}>
+          <h2 className="disp text-[24px] d:text-[30px] mb-7 d:mb-10" style={{ fontWeight: 800, letterSpacing: '-.02em', textAlign: 'center' }}>Two sides, one exchange</h2>
+          <div className="grid grid-cols-1 gap-4 d:grid-cols-2 d:gap-6">
             <FlowCard side="sell" steps={[
               ['List your surplus', 'Post overruns, returns, seconds or off-cuts with specs, photos and quantity in minutes.'],
               ['Set price or take offers', 'Fixed pricing or open it to quotes (RFQ) and negotiate freight terms.'],
@@ -190,10 +179,10 @@ export default function LandingPage() {
       </section>
 
       {/* PRIME BAND */}
-      <section style={{ padding: isMobile ? '8px 16px 8px' : '8px 24px' }}>
+      <section className="[padding:8px_16px] d:[padding:8px_24px]">
         <div className="wrap" style={{ padding: 0 }}>
           <Link href="/prime" style={{ display: 'block', textDecoration: 'none' }}>
-            <div style={{ position: 'relative', overflow: 'hidden', borderRadius: 'var(--r-lg)', background: 'var(--ink)', color: '#fff', padding: isMobile ? '30px 22px' : '48px 52px', display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1.15fr .85fr', gap: isMobile ? 26 : 40, alignItems: 'center' }}>
+            <div className="grid grid-cols-1 gap-[26px] [padding:30px_22px] d:grid-cols-[1.15fr_.85fr] d:gap-10 d:[padding:48px_52px]" style={{ position: 'relative', overflow: 'hidden', borderRadius: 'var(--r-lg)', background: 'var(--ink)', color: '#fff', alignItems: 'center' }}>
               <div style={{ position: 'absolute', inset: 0, opacity: .5, backgroundImage: 'repeating-linear-gradient(90deg, transparent 0 13px, rgba(255,255,255,.025) 13px 14px)' }} />
               <div style={{ position: 'absolute', right: -120, top: -90, width: 420, height: 420, borderRadius: '50%', background: 'radial-gradient(circle, color-mix(in srgb, var(--kraft) 40%, transparent), transparent 62%)' }} />
               <div style={{ position: 'relative' }}>
@@ -201,10 +190,10 @@ export default function LandingPage() {
                   <span className="badge" style={{ background: 'var(--kraft)', color: '#fff', borderColor: 'transparent', letterSpacing: '.1em' }}>Corrutrade Prime</span>
                   <span className="eyebrow" style={{ color: 'rgba(255,255,255,.55)' }}>New · custom · first-quality</span>
                 </div>
-                <h2 className="disp" style={{ fontSize: isMobile ? 26 : 38, fontWeight: 800, letterSpacing: '-.025em', lineHeight: 1.02 }}>
+                <h2 className="disp text-[26px] d:text-[38px]" style={{ fontWeight: 800, letterSpacing: '-.025em', lineHeight: 1.02 }}>
                   Need <span style={{ color: 'var(--accent)' }}>first-quality</span> or custom board?
                 </h2>
-                <p style={{ fontSize: isMobile ? 15 : 16.5, lineHeight: 1.55, color: 'rgba(255,255,255,.74)', marginTop: 14, maxWidth: 520 }}>
+                <p className="text-[15px] d:text-[16.5px]" style={{ lineHeight: 1.55, color: 'rgba(255,255,255,.74)', marginTop: 14, maxWidth: 520 }}>
                   Surplus isn&apos;t always the answer. Corrutrade Prime sources new production, custom print and certified stock — built to your spec by the same vetted manufacturers.
                 </p>
                 <div className="row gap20" style={{ margin: '20px 0 26px', flexWrap: 'wrap' }}>
@@ -225,8 +214,8 @@ export default function LandingPage() {
       </section>
 
       {/* TRUST */}
-      <section className="wrap" style={{ padding: isMobile ? '40px 16px' : '56px 24px' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(3,1fr)', gap: 20 }}>
+      <section className="wrap [padding:40px_16px] d:[padding:56px_24px]">
+        <div className="grid grid-cols-1 d:grid-cols-3" style={{ gap: 20 }}>
           {[
             ['shieldCheck', 'Business-verified only', 'EIN, reseller permit and facility checks before any account can transact.'],
             ['scale', 'Specs you can trust', 'Standardized flute, ECT, burst and dimension fields on every lot — no guesswork.'],
@@ -244,16 +233,16 @@ export default function LandingPage() {
       </section>
 
       {/* CTA */}
-      <section className="wrap" style={{ padding: isMobile ? '0 16px 48px' : '0 24px 64px' }}>
-        <div style={{ background: 'var(--accent)', borderRadius: 'var(--r-lg)', padding: isMobile ? '30px 24px' : '44px 48px', display: 'flex', flexDirection: isMobile ? 'column' : 'row', alignItems: isMobile ? 'flex-start' : 'center', justifyContent: 'space-between', gap: isMobile ? 22 : 32, position: 'relative', overflow: 'hidden' }}>
+      <section className="wrap [padding:0_16px_48px] d:[padding:0_24px_64px]">
+        <div className="flex flex-col items-start gap-[22px] [padding:30px_24px] d:flex-row d:items-center d:gap-8 d:[padding:44px_48px]" style={{ background: 'var(--accent)', borderRadius: 'var(--r-lg)', justifyContent: 'space-between', position: 'relative', overflow: 'hidden' }}>
           <div style={{ position: 'absolute', inset: 0, opacity: .5, backgroundImage: 'repeating-linear-gradient(90deg, transparent 0 28px, rgba(0,0,0,.04) 28px 30px)' }} />
           <div style={{ position: 'relative' }}>
-            <h2 className="disp" style={{ fontSize: isMobile ? 26 : 34, fontWeight: 800, color: 'var(--accent-ink)', letterSpacing: '-.02em', lineHeight: 1 }}>Got board sitting on the floor?</h2>
-            <p style={{ fontSize: isMobile ? 15 : 16, color: 'var(--accent-ink)', opacity: .78, marginTop: 10, maxWidth: 540 }}>Turn dead stock into revenue. List in minutes, reach 1,100+ verified buyers, free up your warehouse.</p>
+            <h2 className="disp text-[26px] d:text-[34px]" style={{ fontWeight: 800, color: 'var(--accent-ink)', letterSpacing: '-.02em', lineHeight: 1 }}>Got board sitting on the floor?</h2>
+            <p className="text-[15px] d:text-[16px]" style={{ color: 'var(--accent-ink)', opacity: .78, marginTop: 10, maxWidth: 540 }}>Turn dead stock into revenue. List in minutes, reach 1,100+ verified buyers, free up your warehouse.</p>
           </div>
-          <div className="row gap12" style={{ position: 'relative', flex: 'none', width: isMobile ? '100%' : 'auto' }}>
-            <Btn variant="ink" size="lg" icon="plus" onClick={() => router.push('/create')} block={isMobile}>List surplus</Btn>
-            <Btn variant="soft" size="lg" onClick={() => router.push('/register')} block={isMobile} style={{ background: 'rgba(0,0,0,.08)', borderColor: 'transparent', color: 'var(--accent-ink)' }}>Register business</Btn>
+          <div className="row gap12 w-full d:w-auto" style={{ position: 'relative', flex: 'none' }}>
+            <Btn variant="ink" size="lg" icon="plus" onClick={() => router.push('/create')} className="w-full d:w-auto">List surplus</Btn>
+            <Btn variant="soft" size="lg" onClick={() => router.push('/register')} className="w-full d:w-auto" style={{ background: 'rgba(0,0,0,.08)', borderColor: 'transparent', color: 'var(--accent-ink)' }}>Register business</Btn>
           </div>
         </div>
       </section>

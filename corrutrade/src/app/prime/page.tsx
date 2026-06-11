@@ -5,17 +5,6 @@ import { useRouter } from 'next/navigation';
 import { Icon, Btn, Logo, FluteThumb } from '@/components/ui';
 import { LISTINGS, money } from '@/lib/data';
 
-function useIsMobile(bp = 760) {
-  const [m, setM] = React.useState(false);
-  React.useEffect(() => {
-    const f = () => setM(window.innerWidth <= bp);
-    f();
-    window.addEventListener('resize', f);
-    return () => window.removeEventListener('resize', f);
-  }, [bp]);
-  return m;
-}
-
 const PRIME_FEATURES = [
   {
     icon: 'shieldCheck',
@@ -83,22 +72,21 @@ const PRIME_LISTINGS = LISTINGS.filter(l => l.cond === 'overrun' || l.cond === '
 
 export default function PrimePage() {
   const router = useRouter();
-  const isMobile = useIsMobile();
 
   return (
     <div className="screen-in" style={{ flex: 1 }}>
       {/* Hero */}
-      <section style={{ background: 'var(--nav-bg)', color: '#fff', padding: isMobile ? '60px 20px 50px' : '80px 24px 64px', textAlign: 'center' }}>
+      <section className="[padding:60px_20px_50px] d:[padding:80px_24px_64px]" style={{ background: 'var(--nav-bg)', color: '#fff', textAlign: 'center' }}>
         <div style={{ maxWidth: 760, margin: '0 auto' }}>
           <div className="row gap10" style={{ justifyContent: 'center', marginBottom: 20 }}>
             <Logo size={20} />
             <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: 15, color: 'var(--accent)', letterSpacing: '.06em' }}>PRIME</span>
           </div>
-          <h1 className="disp" style={{ fontSize: isMobile ? 32 : 52, fontWeight: 800, letterSpacing: '-.03em', lineHeight: 1.1, marginBottom: 18 }}>
+          <h1 className="disp text-[32px] d:text-[52px]" style={{ fontWeight: 800, letterSpacing: '-.03em', lineHeight: 1.1, marginBottom: 18 }}>
             First-quality corrugated,<br />
             <span style={{ color: 'var(--accent)' }}>sourced for you</span>
           </h1>
-          <p style={{ fontSize: isMobile ? 15 : 18, color: 'rgba(255,255,255,.65)', lineHeight: 1.6, maxWidth: 600, margin: '0 auto 32px' }}>
+          <p className="text-[15px] d:text-[18px]" style={{ color: 'rgba(255,255,255,.65)', lineHeight: 1.6, maxWidth: 600, margin: '0 auto 32px' }}>
             Corrutrade Prime gives high-volume buyers first-look access to certified first-quality surplus — with dedicated support, managed freight, and price-lock guarantees.
           </p>
           <div className="row gap12" style={{ justifyContent: 'center', flexWrap: 'wrap' }}>
@@ -117,15 +105,15 @@ export default function PrimePage() {
       </section>
 
       {/* Features */}
-      <section style={{ padding: isMobile ? '48px 20px' : '72px 24px', background: 'var(--paper)' }}>
+      <section className="[padding:48px_20px] d:[padding:72px_24px]" style={{ background: 'var(--paper)' }}>
         <div style={{ maxWidth: 1100, margin: '0 auto' }}>
           <div style={{ textAlign: 'center', marginBottom: 48 }}>
             <div className="eyebrow" style={{ marginBottom: 10 }}>Why Prime</div>
-            <h2 className="disp" style={{ fontSize: isMobile ? 26 : 36, fontWeight: 800, letterSpacing: '-.02em' }}>
+            <h2 className="disp text-[26px] d:text-[36px]" style={{ fontWeight: 800, letterSpacing: '-.02em' }}>
               Built for serious corrugated buyers
             </h2>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(3,1fr)', gap: 20 }}>
+          <div className="grid grid-cols-1 d:grid-cols-3" style={{ gap: 20 }}>
             {PRIME_FEATURES.map(f => (
               <div key={f.title} className="card card-pad">
                 <div style={{ width: 44, height: 44, borderRadius: 'var(--r-sm)', background: 'var(--accent-soft)', border: '1px solid var(--accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 14, color: 'var(--accent-ink)' }}>
@@ -140,12 +128,12 @@ export default function PrimePage() {
       </section>
 
       {/* Prime listings preview */}
-      <section style={{ padding: isMobile ? '48px 20px' : '64px 24px', background: 'var(--surface-2)', borderTop: '1px solid var(--line)', borderBottom: '1px solid var(--line)' }}>
+      <section className="[padding:48px_20px] d:[padding:64px_24px]" style={{ background: 'var(--surface-2)', borderTop: '1px solid var(--line)', borderBottom: '1px solid var(--line)' }}>
         <div style={{ maxWidth: 1100, margin: '0 auto' }}>
           <div className="row" style={{ justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 28, flexWrap: 'wrap', gap: 12 }}>
             <div>
               <div className="eyebrow" style={{ marginBottom: 8 }}>Prime stock</div>
-              <h2 className="disp" style={{ fontSize: isMobile ? 22 : 28, fontWeight: 800, letterSpacing: '-.02em' }}>
+              <h2 className="disp text-[22px] d:text-[28px]" style={{ fontWeight: 800, letterSpacing: '-.02em' }}>
                 First-quality lots, available now
               </h2>
             </div>
@@ -153,7 +141,7 @@ export default function PrimePage() {
               <span className="badge badge-ok"><span className="dot" />First-quality only</span>
             </div>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2,1fr)' : 'repeat(4,1fr)', gap: isMobile ? 10 : 16 }}>
+          <div className="grid grid-cols-2 gap-2.5 d:grid-cols-4 d:gap-4">
             {PRIME_LISTINGS.map(l => (
               <div key={l.id} className="listing" style={{ cursor: 'pointer' }} onClick={() => router.push(`/product/${l.id}`)}>
                 <FluteThumb listing={l} className="listing-thumb">
@@ -191,17 +179,17 @@ export default function PrimePage() {
       </section>
 
       {/* Pricing */}
-      <section style={{ padding: isMobile ? '48px 20px 60px' : '72px 24px 80px', background: 'var(--paper)' }}>
+      <section className="[padding:48px_20px_60px] d:[padding:72px_24px_80px]" style={{ background: 'var(--paper)' }}>
         <div style={{ maxWidth: 1000, margin: '0 auto' }}>
           <div style={{ textAlign: 'center', marginBottom: 48 }}>
             <div className="eyebrow" style={{ marginBottom: 10 }}>Pricing</div>
-            <h2 className="disp" style={{ fontSize: isMobile ? 26 : 36, fontWeight: 800, letterSpacing: '-.02em', marginBottom: 12 }}>
+            <h2 className="disp text-[26px] d:text-[36px]" style={{ fontWeight: 800, letterSpacing: '-.02em', marginBottom: 12 }}>
               Plans for every volume
             </h2>
             <p className="muted" style={{ fontSize: 15 }}>14-day free trial on all plans. No credit card required to start.</p>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(3,1fr)', gap: 16 }}>
+          <div className="grid grid-cols-1 d:grid-cols-3" style={{ gap: 16 }}>
             {PLANS.map(plan => (
               <div
                 key={plan.key}
@@ -252,12 +240,12 @@ export default function PrimePage() {
       </section>
 
       {/* Social proof */}
-      <section style={{ background: 'var(--nav-bg)', padding: isMobile ? '48px 20px' : '64px 24px' }}>
+      <section className="[padding:48px_20px] d:[padding:64px_24px]" style={{ background: 'var(--nav-bg)' }}>
         <div style={{ maxWidth: 900, margin: '0 auto', textAlign: 'center' }}>
-          <h2 className="disp" style={{ fontSize: isMobile ? 22 : 30, fontWeight: 800, letterSpacing: '-.02em', color: '#fff', marginBottom: 40 }}>
+          <h2 className="disp text-[22px] d:text-[30px]" style={{ fontWeight: 800, letterSpacing: '-.02em', color: '#fff', marginBottom: 40 }}>
             Trusted by corrugated professionals
           </h2>
-          <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(3,1fr)', gap: 20 }}>
+          <div className="grid grid-cols-1 d:grid-cols-3" style={{ gap: 20 }}>
             {[
               { quote: '"We source 40,000 RSC cases a month through Prime. The price lock alone saves us hours of negotiation."', author: 'COO, Bayside Goods', rating: 5 },
               { quote: '"The instant alerts mean we get first pick on quality C-flute overruns before they go public. Game changer."', author: 'Procurement, EcoPack Solutions', rating: 5 },
@@ -278,9 +266,9 @@ export default function PrimePage() {
       </section>
 
       {/* CTA */}
-      <section style={{ background: 'var(--accent)', padding: isMobile ? '48px 20px' : '64px 24px', textAlign: 'center' }}>
+      <section className="[padding:48px_20px] d:[padding:64px_24px]" style={{ background: 'var(--accent)', textAlign: 'center' }}>
         <div style={{ maxWidth: 600, margin: '0 auto' }}>
-          <h2 className="disp" style={{ fontSize: isMobile ? 26 : 36, fontWeight: 800, letterSpacing: '-.02em', color: 'var(--accent-ink)', marginBottom: 14 }}>
+          <h2 className="disp text-[26px] d:text-[36px]" style={{ fontWeight: 800, letterSpacing: '-.02em', color: 'var(--accent-ink)', marginBottom: 14 }}>
             Start your 14-day free trial
           </h2>
           <p style={{ fontSize: 16, color: 'rgba(0,0,0,.6)', lineHeight: 1.6, marginBottom: 28 }}>

@@ -6,17 +6,6 @@ import { Icon, Btn, Field, StatusBadge, FluteThumb } from '@/components/ui';
 import { ORDERS, LISTINGS, money } from '@/lib/data';
 import { useApp } from '@/contexts/AppContext';
 
-function useIsMobile(bp = 760) {
-  const [m, setM] = React.useState(false);
-  React.useEffect(() => {
-    const f = () => setM(window.innerWidth <= bp);
-    f();
-    window.addEventListener('resize', f);
-    return () => window.removeEventListener('resize', f);
-  }, [bp]);
-  return m;
-}
-
 type CheckoutStep = 'review' | 'freight' | 'payment' | 'confirmed';
 
 const FREIGHT_OPTIONS = [
@@ -27,7 +16,6 @@ const FREIGHT_OPTIONS = [
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const isMobile = useIsMobile();
   const { cart, showToast } = useApp();
   const [step, setStep] = useState<CheckoutStep>('review');
   const [freight, setFreight] = useState('ltl');
@@ -150,7 +138,7 @@ export default function CheckoutPage() {
     <div className="screen-in" style={{ flex: 1 }}>
       {/* Header */}
       <div style={{ background: 'var(--surface)', borderBottom: '1px solid var(--line)' }}>
-        <div className="wrap" style={{ padding: isMobile ? '16px 16px' : '20px 24px' }}>
+        <div className="wrap [padding:16px] d:[padding:20px_24px]">
           <div className="eyebrow" style={{ marginBottom: 4 }}>Checkout</div>
           <div className="row gap0" style={{ gap: 0 }}>
             {(['Review order', 'Freight', 'Payment'] as const).map((s, i) => (
@@ -166,7 +154,7 @@ export default function CheckoutPage() {
         </div>
       </div>
 
-      <div className="wrap" style={{ padding: isMobile ? '16px 16px 80px' : '32px 24px 64px', display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 340px', gap: 24, alignItems: 'flex-start' }}>
+      <div className="wrap grid grid-cols-1 [padding:16px_16px_80px] d:grid-cols-[minmax(0,1fr)_340px] d:[padding:32px_24px_64px]" style={{ gap: 24, alignItems: 'flex-start' }}>
 
         {/* Main panel */}
         <div>
@@ -307,7 +295,7 @@ export default function CheckoutPage() {
         </div>
 
         {/* Order summary sidebar */}
-        <div style={{ position: isMobile ? 'static' : 'sticky', top: 'calc(var(--nav-h) + 16px)' }}>
+        <div className="static d:sticky" style={{ top: 'calc(var(--nav-h) + 16px)' }}>
           <div className="card card-pad">
             <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 16 }}>Order summary</div>
 

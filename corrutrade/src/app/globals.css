@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+/* `d:` = desktop variant (min-width 761px), matching the 760/761px
+   breakpoint used by the responsive helpers at the end of this file. */
+@theme {
+  --breakpoint-d: 761px;
+}
+
 /* ============================================================
    CORRUTRADE — Design tokens + base + component styles
    ============================================================ */
@@ -413,6 +419,9 @@ img { display:block; max-width:100%; }
 
 /* ===== RESPONSIVE ===== */
 @media (max-width: 900px) { .nav-search { display:none; } }
+/* 900px variants of hide-mobile/only-mobile (register's split layout) */
+@media (max-width: 900px) { .hide-m900 { display:none !important; } }
+@media (min-width: 901px) { .only-m900 { display:none !important; } }
 @media (max-width: 760px) {
   :root { --nav-h: 56px; --pad: 16px; }
   .wrap { padding:0 16px; }

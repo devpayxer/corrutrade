@@ -7,17 +7,6 @@ import ListingCard from '@/components/ListingCard';
 import { SELLERS, LISTINGS, money, listingById } from '@/lib/data';
 import { useApp } from '@/contexts/AppContext';
 
-function useIsMobile(bp = 760) {
-  const [m, setM] = React.useState(false);
-  React.useEffect(() => {
-    const f = () => setM(window.innerWidth <= bp);
-    f();
-    window.addEventListener('resize', f);
-    return () => window.removeEventListener('resize', f);
-  }, [bp]);
-  return m;
-}
-
 type Tab = 'specs' | 'desc' | 'logistics' | 'seller';
 
 const THUMB_COUNT = 4;
@@ -26,7 +15,6 @@ export default function ProductPage() {
   const params = useParams();
   const router = useRouter();
   const { saved, toggleSave, addToCart, showToast } = useApp();
-  const isMobile = useIsMobile();
   const [activeTab, setActiveTab] = useState<Tab>('specs');
   const [activeThumb, setActiveThumb] = useState(0);
   const [qty, setQty] = useState(0);
@@ -87,10 +75,10 @@ export default function ProductPage() {
 
   /* ---- render ---- */
   return (
-    <div className="screen-in" style={{ flex: 1, paddingBottom: isMobile ? 96 : 0 }}>
+    <div className="screen-in pb-24 d:pb-0" style={{ flex: 1 }}>
       {/* Breadcrumb */}
       <div style={{ background: 'var(--surface)', borderBottom: '1px solid var(--line)' }}>
-        <div className="wrap" style={{ padding: isMobile ? '12px 16px' : '14px 24px' }}>
+        <div className="wrap [padding:12px_16px] d:[padding:14px_24px]">
           <div className="row gap8" style={{ fontSize: 13, color: 'var(--steel)' }}>
             <button onClick={() => router.push('/marketplace')} style={{ color: 'var(--steel)', fontWeight: 500, cursor: 'pointer' }}>Marketplace</button>
             <Icon name="chevR" size={13} />
@@ -102,8 +90,8 @@ export default function ProductPage() {
       </div>
 
       {/* Body */}
-      <div className="wrap" style={{ padding: isMobile ? '20px 16px 24px' : '32px 24px 56px' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 340px', gap: isMobile ? 24 : 36, alignItems: 'flex-start' }}>
+      <div className="wrap [padding:20px_16px_24px] d:[padding:32px_24px_56px]">
+        <div className="grid grid-cols-1 gap-6 d:grid-cols-[minmax(0,1fr)_340px] d:gap-9 items-start">
 
           {/* ===== LEFT: gallery + details ===== */}
           <div className="col gap24">
@@ -112,7 +100,7 @@ export default function ProductPage() {
             <div className="col gap12">
               {/* Main image */}
               <div style={{ position: 'relative' }}>
-                <FluteThumb listing={l} style={{ height: isMobile ? 240 : 360, borderRadius: 'var(--r-lg)', border: '1px solid var(--line)' }}>
+                <FluteThumb listing={l} className="h-60 d:h-90" style={{ borderRadius: 'var(--r-lg)', border: '1px solid var(--line)' }}>
                   {/* dims overlay */}
                   <div style={{ position: 'absolute', bottom: 14, left: 14, background: 'rgba(23,25,29,.72)', color: '#fff', borderRadius: 'var(--r-xs)', padding: '6px 12px', fontFamily: 'var(--font-mono)', fontSize: 13, fontWeight: 600, zIndex: 2 }}>
                     {l.dimH > 0 ? `${l.dimL}×${l.dimW}×${l.dimH}"` : `${l.dimL}×${l.dimW}"`}
@@ -146,7 +134,7 @@ export default function ProductPage() {
             {/* Title + spec pills */}
             <div className="col gap14">
               <div>
-                <h1 className="disp" style={{ fontSize: isMobile ? 22 : 28, fontWeight: 800, letterSpacing: '-.02em', lineHeight: 1.08, marginBottom: 12 }}>
+                <h1 className="disp text-[22px] d:text-[28px]" style={{ fontWeight: 800, letterSpacing: '-.02em', lineHeight: 1.08, marginBottom: 12 }}>
                   {l.title}
                 </h1>
                 <div className="row gap8" style={{ flexWrap: 'wrap' }}>
@@ -303,8 +291,7 @@ export default function ProductPage() {
           </div>
 
           {/* ===== RIGHT: buy box (sticky on desktop) ===== */}
-          {!isMobile && (
-            <div style={{ position: 'sticky', top: 'calc(var(--nav-h) + 20px)', display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div className="hide-mobile" style={{ position: 'sticky', top: 'calc(var(--nav-h) + 20px)', display: 'flex', flexDirection: 'column', gap: 16 }}>
               {/* Price card */}
               <div className="card card-pad col gap16">
                 {/* Price + save */}
@@ -401,21 +388,20 @@ export default function ProductPage() {
                   <Btn variant="ghost" size="sm" block onClick={() => setActiveTab('seller')}>View seller profile</Btn>
                 </div>
               )}
-            </div>
-          )}
+          </div>
         </div>
 
         {/* Related lots */}
         {related.length > 0 && (
-          <div style={{ marginTop: isMobile ? 40 : 56 }}>
+          <div className="mt-10 d:mt-14">
             <div className="row" style={{ justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 20 }}>
               <div>
                 <div className="eyebrow" style={{ marginBottom: 4 }}>More like this</div>
-                <h2 className="disp" style={{ fontSize: isMobile ? 20 : 24, fontWeight: 800, letterSpacing: '-.02em' }}>Related lots</h2>
+                <h2 className="disp text-[20px] d:text-[24px]" style={{ fontWeight: 800, letterSpacing: '-.02em' }}>Related lots</h2>
               </div>
               <Btn variant="ghost" size="sm" iconR="arrowR" onClick={() => router.push('/marketplace')}>Browse all</Btn>
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2,1fr)' : 'repeat(4,1fr)', gap: isMobile ? 10 : 16 }}>
+            <div className="grid grid-cols-2 gap-2.5 d:grid-cols-4 d:gap-4">
               {related.map(r => <ListingCard key={r.id} listing={r} />)}
             </div>
           </div>
@@ -423,8 +409,7 @@ export default function ProductPage() {
       </div>
 
       {/* Mobile sticky buy bar */}
-      {isMobile && (
-        <div className="mobile-bar">
+      <div className="mobile-bar only-mobile">
           <div>
             {l.priceType === 'fixed'
               ? <div className="price"><span className="amt" style={{ fontSize: 22 }}>{money(l.price)}</span><span className="per">/{l.unit.replace(/s$/, '')}</span></div>
@@ -441,8 +426,7 @@ export default function ProductPage() {
               ? <Btn variant="accent" size="lg" icon="cart" onClick={handleBuyNow}>Buy now</Btn>
               : <Btn variant="accent" size="lg" onClick={handleRequestQuote}>Request quote</Btn>}
           </div>
-        </div>
-      )}
+      </div>
     </div>
   );
 }
